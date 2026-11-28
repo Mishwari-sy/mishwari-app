@@ -1,0 +1,6 @@
+{
+  "name": "مشواري — توصيل الركاب في اللاذقية",
+  "description": "تطبيق مشواري التفاعلي لتوصيل الركاب في مدينة اللاذقية وريفها باستخدام خرائط OpenStreetMap وحساب المسافة والتكلفة بالليرة السورية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
