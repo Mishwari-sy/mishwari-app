@@ -249,19 +249,19 @@ export default function App() {
           <div className="grid grid-cols-3 gap-1 bg-emerald-800 p-1 rounded-xl text-sm font-medium">
             <button
               onClick={() => setRole('passenger')}
-              className={py-2 rounded-lg transition ${role === 'passenger' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+             className={`py-2 rounded-lg transition ${role === 'passenger' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}`}
 >
 🧍 الراكب
 
 <button
 onClick={() => setRole('driver')}
-className={py-2 rounded-lg transition ${role === 'driver' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+className={`py-2 rounded-lg transition ${role === 'driver' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}`}
 >
 🚖 السائق
 
 <button
 onClick={() => setRole('admin')}
-className={py-2 rounded-lg transition ${role === 'admin' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+className={`py-2 rounded-lg transition ${role === 'admin' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}`}
 >
 ⚙️ الإدارة
 
