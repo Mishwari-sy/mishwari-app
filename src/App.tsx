@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://supabase.co';
+const supabaseUrl =  'https://vqqxartsjdipqazhceco.supabase.co';
 const supabaseKey = 'sb_publishable_OpXKBCTqhEyrc3J4OZ-PmA_yOkB5iif';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -43,7 +43,7 @@ export default function App() {
   const [passengerName, setPassengerName] = useState('زبون مشواري');
   const [passengerPhone, setPassengerPhone] = useState('0999000000');
   const [pickup, setPickup] = useState(LATAKIA_LOCATIONS[0]);
-  const [dropoff, setDropoff] = useState(LATAKIA_LOCATIONS[1]);
+  const [dropoff, setDropoff] = useState(LATAKIA_LOCATIONS[2]);
   const [carType, setCarType] = useState<'economy' | 'ac'>('economy');
   const [useGps, setUseGps] = useState(false);
   const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -249,3 +249,408 @@ export default function App() {
           <div className="grid grid-cols-3 gap-1 bg-emerald-800 p-1 rounded-xl text-sm font-medium">
             <button
               onClick={() => setRole('passenger')}
+              className={py-2 rounded-lg transition ${role === 'passenger' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+>
+🧍 الراكب
+
+<button
+onClick={() => setRole('driver')}
+className={py-2 rounded-lg transition ${role === 'driver' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+>
+🚖 السائق
+
+<button
+onClick={() => setRole('admin')}
+className={py-2 rounded-lg transition ${role === 'admin' ? 'bg-white text-emerald-800 shadow font-bold' : 'text-emerald-100'}}
+>
+⚙️ الإدارة
+
+
+
+{role === 'passenger' && (
+<>
+{lastCompletedRide && (
+وصلت بالسلامة! كيف كانت رحلتك؟
+الأجرة المدفوعة: {lastCompletedRide.fare} ل.س جديدة
+{[1, 2, 3, 4, 5].map((star) => (
+<button
+key={star}
+onClick={() => rateRide(lastCompletedRide.id, lastCompletedRide.driver_id, star)}
+className="text-2xl hover:scale-125 transition"
+>
+⭐
+
+))}
+
+
+)}
+{activePassengerRide ? (
+
+
+
+{activePassengerRide.status === 'pending' && '⏳ بانتظار قبول أقرب سائق...'}
+{activePassengerRide.status === 'accepted' && '🚖 السائق في الطريق إليك!'}
+{activePassengerRide.status === 'ongoing' && '🛣️ الرحلة جارية الآن نحو وجهتك'}
+
+{activePassengerRide.fare} ل.س
+🟢 الانطلاق: {activePassengerRide.pickup_name}
+🔴 الوجهة: {activePassengerRide.dropoff_name}
+المسافة: {activePassengerRide.distance_km} كم • الوقت المتوقع: {activePassengerRide.duration_min} دقيقة
+{activePassengerRide.driver_id && (() => {
+const drv = drivers.find((d) => d.id === activePassengerRide.driver_id);
+if (!drv) return null;
+return (
+
+الكابتن: {drv.name} ⭐ {drv.rating}
+{drv.car_model} | لوحة: {drv.plate_number}
+<a
+href={tel:${drv.phone}}
+className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow"
+>
+📞 اتصال
+
+
+);
+})()}
+{activePassengerRide.status === 'pending' && (
+<button
+onClick={() => updateRideStatus(activePassengerRide.id, 'cancelled')}
+className="w-full py-2.5 bg-rose-100 text-rose-700 rounded-xl font-bold text-sm"
+>
+إلغاء الطلب
+
+)}
+
+) : (
+
+اطلب مشوارك الآن
+اسمك
+<input
+type="text"
+value={passengerName}
+onChange={(e) => setPassengerName(e.target.value)}
+className="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
+/>
+
+رقم موبايلك
+<input
+type="tel"
+value={passengerPhone}
+onChange={(e) => setPassengerPhone(e.target.value)}
+className="w-full border rounded-xl p-2.5 text-sm bg-slate-50"
+/>
+
+🟢 نقطة الانطلاق
+📍 حدد موقعي GPS
+
+
+{useGps ? (
+
+📍 تم التقاط موقعك الحالي بدقة
+<button onClick={() => setUseGps(false)} className="text-xs text-rose-600 underline">
+اختيار منطقة
+
+
+) : (
+<select
+value={pickup.name}
+onChange={(e) => setPickup(LATAKIA_LOCATIONS.find((l) => l.name === e.target.value) || LATAKIA_LOCATIONS[0])}
+className="w-full border rounded-xl p-3 text-sm bg-slate-50"
+>
+{LATAKIA_LOCATIONS.map((loc) => (
+{loc.name}
+))}
+
+)}
+🔴 وجهة الوصول
+<select
+value={dropoff.name}
+onChange={(e) => setDropoff(LATAKIA_LOCATIONS.find((l) => l.name === e.target.value) || LATAKIA_LOCATIONS[2])}
+className="w-full border rounded-xl p-3 text-sm bg-slate-50"
+>
+{LATAKIA_LOCATIONS.map((loc) => (
+{loc.name}
+))}
+
+<button
+type="button"
+onClick={() => setCarType('economy')}
+className={p-3 rounded-xl border-2 text-right transition ${ carType === 'economy' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200' }}
+>
+🚗 اقتصادية
+توفير وسرعة
+
+<button
+type="button"
+onClick={() => setCarType('ac')}
+className={p-3 rounded-xl border-2 text-right transition ${ carType === 'ac' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200' }}
+>
+❄️ مكيفة حديثة
+راحة إضافية
+
+المسافة والوقت التقديري
+
+📏 {distanceKm} كم  |  ⏱️ {durationMin} دقيقة
+
+
+
+الأجرة (عملة جديدة)
+{finalFare} ل.س
+
+{loadingMsg && {loadingMsg}}
+اطلب سيارة الآن ({finalFare} ل.س)
+
+
+)}
+</>
+)}
+{role === 'driver' && (
+
+اختر ملفك كسائق:
+<select
+value={selectedDriverId}
+onChange={(e) => setSelectedDriverId(e.target.value)}
+className="w-full border rounded-xl p-2.5 text-sm font-bold bg-slate-50"
+>
+{drivers.map((d) => (
+
+{d.name} - {d.car_model} ({d.is_blocked ? 'محظور 🚫' : d.is_online ? 'متاح 🟢' : 'غير متصل 🔴'})
+
+))}
+{currentDriver && (
+<>
+{currentDriver.is_blocked ? (
+
+🚫 تم حظر حسابك من قبل الإدارة. لا يمكنك استقبال الطلبات.
+
+) : (
+<button
+onClick={() => toggleDriverOnline(currentDriver)}
+className={w-full py-3 rounded-xl font-bold text-white transition ${ currentDriver.is_online ? 'bg-emerald-600' : 'bg-slate-500' }}
+>
+{currentDriver.is_online ? '🟢 أنت متاح الآن لاستقبال الطلبات' : '🔴 أنت غير متصل (اضغط للاتصال)'}
+
+)}
+إجمالي الأرباح
+{currentDriver.total_earnings} ل.س
+
+
+الرحلات المكتملة
+{currentDriver.total_trips} رحلة
+
+
+تقييم الركاب
+⭐ {currentDriver.rating}
+
+
+</>
+)}
+{driverActiveRide && (
+
+
+مشوارك الحالي
+{driverActiveRide.fare} ل.س
+
+👤 الراكب: {driverActiveRide.passenger_name} ({driverActiveRide.passenger_phone})
+🟢 من: {driverActiveRide.pickup_name}
+🔴 إلى: {driverActiveRide.dropoff_name}
+المسافة: {driverActiveRide.distance_km} كم • الوقت: {driverActiveRide.duration_min} د
+<a
+href={https://google.com{ driverActiveRide.status === 'accepted' ? ${driverActiveRide.pickup_lat},${driverActiveRide.pickup_lng}:${driverActiveRide.dropoff_lat},${driverActiveRide.dropoff_lng} }}
+target="_blank"
+rel="noreferrer"
+className="block text-center bg-blue-600 text-white py-2.5 rounded-xl font-bold text-sm"
+>
+🧭 فتح المسار على الخريطة (GPS)
+{driverActiveRide.status === 'accepted' && (
+<button
+onClick={() => updateRideStatus(driverActiveRide.id, 'ongoing')}
+className="w-full bg-amber-500 text-white py-3 rounded-xl font-bold"
+>
+🚀 ركب الزبون - بدء الرحلة
+
+)}
+{driverActiveRide.status === 'ongoing' && (
+<button
+onClick={() => updateRideStatus(driverActiveRide.id, 'completed', currentDriver.id, driverActiveRide.fare)}
+className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold"
+>
+✅ إنهاء الرحلة وتحصيل {driverActiveRide.fare} ل.س
+
+)}
+
+)}
+{currentDriver && currentDriver.is_online && !currentDriver.is_blocked && !driverActiveRide && (
+
+الطلبات القريبة المتاحة ({pendingRides.length})
+{pendingRides.length === 0 ? (
+
+لا توجد طلبات جديدة حالياً... بانتظار الركاب
+
+) : (
+pendingRides.map((ride) => (
+
+
+{ride.fare} ل.س جديدة
+
+{ride.distance_km} كم • {ride.duration_min} د
+
+
+🟢 من: {ride.pickup_name}
+🔴 إلى: {ride.dropoff_name}
+<button
+onClick={() => updateRideStatus(ride.id, 'accepted', currentDriver.id)}
+className="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-sm"
+>
+قبول الطلب الآن
+
+
+))
+)}
+
+)}
+
+)}
+{role === 'admin' && (
+
+{!adminUnlocked ? (
+
+🔐 دخول الإدارة
+أدخل رمز المسؤول (الرمز الافتراضي: 1234)
+<input
+type="password"
+value={adminPin}
+onChange={(e) => setAdminPin(e.target.value)}
+placeholder="****"
+className="border rounded-xl p-3 text-center text-lg tracking-widest w-40 mx-auto block"
+/>
+<button
+onClick={() => (adminPin === '1234' ? setAdminUnlocked(true) : alert('الرمز غير صحيح'))}
+className="bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm"
+>
+دخول
+
+
+) : (
+<>
+
+
+السائقون
+{drivers.length}
+
+
+إجمالي الرحلات
+{rides.length}
+
+
+حجم التداول
+
+{rides.filter((r) => r.status === 'completed').reduce((s, r) => s + Number(r.fare), 0)} ل.س
+
+
+💰 تعديل التسعيرة (عملة سورية جديدة)
+
+فتحة العداد (ل.س)
+<input
+type="number"
+value={settings.base_fare}
+onChange={(e) => setSettings({ ...settings, base_fare: Number(e.target.value) })}
+className="w-full border rounded-xl p-2 bg-slate-50"
+/>
+
+سعر الكيلومتر (ل.س)
+<input
+type="number"
+value={settings.per_km_rate}
+onChange={(e) => setSettings({ ...settings, per_km_rate: Number(e.target.value) })}
+className="w-full border rounded-xl p-2 bg-slate-50"
+/>
+
+سعر الدقيقة (ل.س)
+<input
+type="number"
+value={settings.per_min_rate}
+onChange={(e) => setSettings({ ...settings, per_min_rate: Number(e.target.value) })}
+className="w-full border rounded-xl p-2 bg-slate-50"
+/>
+
+معامل المكيف (مثال 1.4)
+<input
+type="number"
+step="0.1"
+value={settings.ac_multiplier}
+onChange={(e) => setSettings({ ...settings, ac_multiplier: Number(e.target.value) })}
+className="w-full border rounded-xl p-2 bg-slate-50"
+/>
+
+
+
+حفظ وتطبيق التسعيرة
+
+➕ إضافة سائق جديد
+
+<input
+placeholder="اسم السائق"
+value={newDriverName}
+onChange={(e) => setNewDriverName(e.target.value)}
+className="border rounded-xl p-2 bg-slate-50"
+required
+/>
+<input
+placeholder="رقم الموبايل"
+value={newDriverPhone}
+onChange={(e) => setNewDriverPhone(e.target.value)}
+className="border rounded-xl p-2 bg-slate-50"
+required
+/>
+<input
+placeholder="نوع ولون السيارة"
+value={newCarModel}
+onChange={(e) => setNewCarModel(e.target.value)}
+className="border rounded-xl p-2 bg-slate-50"
+required
+/>
+<input
+placeholder="رقم اللوحة"
+value={newPlate}
+onChange={(e) => setNewPlate(e.target.value)}
+className="border rounded-xl p-2 bg-slate-50"
+required
+/>
+
+<select
+value={newCarType}
+onChange={(e) => setNewCarType(e.target.value as 'economy' | 'ac')}
+className="w-full border rounded-xl p-2 text-sm bg-slate-50"
+>
+اقتصادية
+مكيفة حديثة
+
+
+إضافة السائق للنظام
+
+🚖 قائمة السائقين والتحكم
+{drivers.map((drv) => (
+
+{drv.name} {drv.is_blocked && (محظور)}
+{drv.car_model} • {drv.plate_number} • {drv.total_trips} رحلة ({drv.total_earnings} ل.س)
+<button
+onClick={() => toggleBlockDriver(drv)}
+className={px-3 py-1.5 rounded-lg font-bold text-xs ${ drv.is_blocked ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}
+>
+{drv.is_blocked ? 'رفع الحظر' : 'حظر السائق'}
+
+
+))}
+
+</>
+)}
+
+)}</main>
+    </div>
+  );
+}
+
+
+);
+}
